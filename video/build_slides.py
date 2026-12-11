@@ -1,4 +1,4 @@
-import html, os
+import html, os, re
 CAP = "../../captures/"
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
@@ -33,12 +33,21 @@ td:first-child{color:#9fb3cc;width:34%}
 .zone h3{font-size:32px;color:#50e6ff;margin-bottom:20px}
 .node{background:#13233a;border:2px solid #0078d4;border-radius:14px;padding:20px 24px;font-size:29px;margin:16px 0;line-height:1.35}
 .node small{color:#9fb3cc;font-size:25px}
+.shotwrap{position:relative;display:inline-block}
+.hlbox{position:absolute;border:6px solid #ffd166;border-radius:10px;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 34px rgba(255,209,102,.7)}
+.lbl{position:absolute;background:#ffd166;color:#0f1b2d;font-weight:700;font-size:27px;padding:8px 18px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 """
 def page(num, kicker, body, total=11):
     return f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>{CSS}</style></head>
 <body><div class="top"></div><div class="wrap"><div class="kicker">{kicker}</div>{body}</div>
 <div class="foot"><span>Labo support Microsoft — AD + Microsoft 365 / Entra ID</span><span>{num:02d} / {total:02d}</span></div></body></html>"""
 def T(s): return html.escape(s)
+def shot(img, maxh, marks):
+    out = f'<div class="shotwrap"><img class="shot" style="max-height:{maxh}px" src="{CAP}{img}">'
+    for (x,y,w,h,label,lx,ly) in marks:
+        out += f'<div class="hlbox" data-s="2" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></div>'
+        out += f'<div class="lbl" data-s="2" style="left:{lx}%;top:{ly}%">{label}</div>'
+    return out + '</div>' 
 
 slides = []
 slides.append(page(1,"Démo technique",
@@ -81,29 +90,29 @@ f"""<h2>Domaine lab.local, OU par service, comptes créés par script</h2>
 
 term4 = """<span class="hl">PS&gt; .\\verrouiller.ps1</span>   # 6 mauvais mots de passe (seuil GPO = 5)
 
-PS&gt; Search-ADAccount -LockedOut
+<span data-s="2">PS&gt; Search-ADAccount -LockedOut
 Name          SamAccountName  LockedOut
-Alice Martin  amartin         <span class="r">True</span>
+Alice Martin  amartin         <span class="r">True</span></span>
 
-<span class="hl">Événement 4740</span> (journal Security)
+<span data-s="3"><span class="hl">Événement 4740</span> (journal Security)
 Compte verrouillé    : amartin
-Caller Computer Name : <span class="hl">dc01</span>
+Caller Computer Name : <span class="hl">dc01</span></span>
 
-PS&gt; Unlock-ADAccount amartin
-LockedOut : <span class="g">False</span>"""
+<span data-s="4">PS&gt; Unlock-ADAccount amartin
+LockedOut : <span class="g">False</span></span>"""
 slides.append(page(4,"Incident 1 — compte verrouillé",
 f"""<h2>« Mon mot de passe ne marche plus »</h2>
 <div class="cols"><div class="col" style="flex:1.25"><div class="term">{term4}</div></div>
 <div class="col"><ul>
 <li><b>1.</b> Vérifier l'identité de l'appelant</li>
-<li><b>2.</b> Confirmer le verrouillage</li>
-<li><b>3.</b> Trouver la <b>machine d'origine</b> : événement 4740</li>
-<li><b>4.</b> Déverrouiller, puis traiter la cause (mot de passe enregistré sur un téléphone…)</li></ul>
-<div class="box" style="margin-top:30px;font-size:27px">GPO Default Domain Policy : seuil <b>5</b>, durée <b>10 min</b> (0 par défaut = aucune protection)</div></div></div>"""))
+<li data-s="2"><b>2.</b> Confirmer le verrouillage</li>
+<li data-s="3"><b>3.</b> Trouver la <b>machine d'origine</b> : événement 4740</li>
+<li data-s="4"><b>4.</b> Déverrouiller, puis traiter la cause (mot de passe enregistré sur un téléphone…)</li></ul>
+<div class="box" data-s="4" style="margin-top:30px;font-size:27px">GPO Default Domain Policy : seuil <b>5</b>, durée <b>10 min</b> (0 par défaut = aucune protection)</div></div></div>"""))
 
 slides.append(page(5,"Poste client",
 f"""<h2>pc01 rejoint le domaine : le DNS d'abord</h2>
-<div class="cols"><div class="col" style="flex:1.3"><img class="shot" style="max-height:780px" src="{CAP}05-pc01-dns-ipconfig-nslookup.png"></div>
+<div class="cols"><div class="col" style="flex:1.3">{shot("05-pc01-dns-ipconfig-nslookup.png",780,[(2.5,69.6,48,3.8,"DNS = le contrôleur de domaine",52,69.2),(0.5,75.2,45,13.8,"lab.local → 10.0.1.4",47,79.5)])}</div>
 <div class="col"><ul>
 <li>DNS du poste = <b>contrôleur de domaine</b> (10.0.1.4)</li>
 <li><b>nslookup lab.local</b> répond avant la jonction</li>
@@ -112,7 +121,7 @@ f"""<h2>pc01 rejoint le domaine : le DNS d'abord</h2>
 
 slides.append(page(6,"Poste client",
 f"""<h2>Le compte ordinateur arrive dans « Computers »</h2>
-<div class="cols"><div class="col" style="flex:1.3"><img class="shot" style="max-height:780px" src="{CAP}07-aduc-pc01-dans-computers.png"></div>
+<div class="cols"><div class="col" style="flex:1.3">{shot("07-aduc-pc01-dans-computers.png",780,[(32.2,25.2,38.2,3.7,"Compte ordinateur pc01",38,30.5),(14.2,33.5,10.7,3.7,"Conteneur « Computers »",3,38.8)])}</div>
 <div class="col"><ul>
 <li>CN=pc01,CN=<b>Computers</b>,DC=lab,DC=local</li>
 <li>« Computers » est un <b>conteneur</b>, pas une OU : aucune GPO ne peut y être liée</li>
@@ -130,7 +139,7 @@ slides.append(page(7,"Incident 2 — Bureau à distance",
 
 slides.append(page(8,"Microsoft 365",
 f"""<h2>Licence attribuée par groupe : 3 erreurs corrigées</h2>
-<div class="cols"><div class="col" style="flex:1.2"><img class="shot" style="max-height:760px" src="{CAP}09-m365-licence-par-groupe-3-25.png"></div>
+<div class="cols"><div class="col" style="flex:1.2">{shot("09-m365-licence-par-groupe-3-25.png",760,[(9,23,26,5.6,"3 licences attribuées sur 25",37,24.2),(21.5,88,53,5.4,"Attribuée par le GROUPE",44,80.8)])}</div>
 <div class="col"><ul>
 <li class="ko">Licence donnée <b>en direct</b> aux utilisateurs</li>
 <li class="ko">Utilisateurs ajoutés comme <b>propriétaires</b>, pas <b>membres</b> → 1/25</li>
@@ -146,7 +155,7 @@ f"""<h2>CA01 : bloquer les connexions hors Suisse / France</h2>
 <tr><td>Accorder</td><td><span style="color:#f85149"><b>Bloquer l'accès</b></span></td></tr>
 <tr><td>Prérequis</td><td>Paramètres de sécurité par défaut désactivés</td></tr></table>
 <div class="box" style="margin-top:26px;font-size:26px">Piège évité : inclure les emplacements « <b>approuvés</b> » = la règle ne s'applique à <b>rien</b>.<br>En production : « <b>Rapport uniquement</b> » d'abord.</div></div>
-<div class="col"><img class="shot" style="max-height:640px" src="{CAP}10-sophie-connexion-france-ok.png">
+<div class="col">{shot("10-sophie-connexion-france-ok.png",640,[(94,15.3,5.8,5.8,"Sophie Rey connectée",66,22.5),(16.5,6,21,4.4,"Portail utilisateur",16,11.5)])}
 <div class="sub" style="font-size:27px;margin-top:14px">Sophie depuis la France, après inscription MFA (Authenticator) : <span style="color:#3fb950"><b>accès autorisé</b></span></div></div></div>"""))
 
 slides.append(page(10,"Méthode",
@@ -167,5 +176,8 @@ slides.append(page(11,"Merci",
 
 os.makedirs("slides", exist_ok=True)
 for i, s in enumerate(slides, 1):
-    open(f"slides/s{i:02d}.html","w",encoding="utf-8").write(s)
+    steps = max([1] + [int(n) for n in re.findall(r'data-s="(\d+)"', s)])
+    for k in range(1, steps+1):
+        hide = "".join(f'[data-s="{j}"]{{visibility:hidden}}' for j in range(k+1, steps+1))
+        open(f"slides/s{i:02d}_{k}.html","w",encoding="utf-8").write(s.replace("</style>", hide + "</style>"))
 print(len(slides), "slides")
