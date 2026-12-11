@@ -38,7 +38,7 @@ flowchart LR
 | **Gestes courants** | Réinitialisation avec changement forcé, désactivation, ajout à un groupe | [journal](journal.md) |
 | **Poste client** | DNS vers le DC, jonction au domaine, Bureau à distance autorisé **par groupe** | [preuves pc01](preuves/pc01-jonction-domaine.md), [fiche 03](fiches/03-jonction-domaine-dns.md) |
 | **Microsoft 365** | Tenant Business Premium, utilisateurs cloud, correction d'UPN, **licence par groupe** | [fiche 05](fiches/05-m365-changement-identifiant.md), [fiche 06](fiches/06-m365-licence-par-groupe.md) |
-| **Entra ID** | Inscription MFA (Microsoft Authenticator), paramètres de sécurité par défaut → **accès conditionnel** par pays, compte break-glass exclu | [fiche 07](fiches/07-acces-conditionnel-pays.md) |
+| **Entra ID** | Inscription MFA (Microsoft Authenticator), paramètres de sécurité par défaut → **accès conditionnel** par pays, compte break-glass exclu. **Blocage testé** (What If + vraie connexion) et diagnostiqué dans le journal de connexion | [fiche 07](fiches/07-acces-conditionnel-pays.md) |
 
 ## Fiches incident
 
@@ -53,7 +53,7 @@ flowchart LR
 | 07 | [Accès conditionnel par pays](fiches/07-acces-conditionnel-pays.md) | Entra ID P1, break-glass, journaux de connexion |
 | 08 | [Portail Entra : navigateur, compte et tenant](fiches/08-portail-entra-tenant-navigateur.md) | AADSTS50020, multi-tenant, moindre privilège |
 
-Le [journal](journal.md) contient **plus de 30 incidents réels**, avec l'heure, le symptôme, la cause et la résolution.
+Le [journal](journal.md) contient **40 incidents réels**, avec l'heure, le symptôme, la cause et la résolution.
 
 ## Captures
 
@@ -63,6 +63,10 @@ Le [journal](journal.md) contient **plus de 30 incidents réels**, avec l'heure,
 | ![](captures/07-aduc-pc01-dans-computers.png) | ADUC : compte ordinateur pc01 dans `Computers` |
 | ![](captures/09-m365-licence-par-groupe-3-25.png) | Licences attribuées **par le groupe** GRP-Licence-M365 |
 | ![](captures/10-sophie-connexion-france-ok.png) | Sophie se connecte depuis la France : la stratégie CA01 la laisse passer |
+| ![](captures/11-sophie-bloquee-acces-conditionnel.png) | Scénario frontalier : France retirée de l'emplacement autorisé, Sophie est **bloquée** |
+| ![](captures/12-whatif-ca01-bloquer.png) | Outil **What If** : la simulation prévoit le blocage par CA01 |
+| ![](captures/13-journal-connexion-sophie-53003.png) | Journal de connexion : échec **53003** |
+| ![](captures/15-journal-onglet-acces-conditionnel.png) | Onglet Accès conditionnel : c'est **CA01** qui a bloqué |
 
 ## Reproduire le labo
 

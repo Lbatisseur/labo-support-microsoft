@@ -37,23 +37,24 @@ td:first-child{color:#9fb3cc;width:34%}
 .hlbox{position:absolute;border:6px solid #ffd166;border-radius:10px;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 34px rgba(255,209,102,.7)}
 .lbl{position:absolute;background:#ffd166;color:#0f1b2d;font-weight:700;font-size:27px;padding:8px 18px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 """
-def page(num, kicker, body, total=11):
+def page(num, kicker, body, total=13):
     return f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>{CSS}</style></head>
 <body><div class="top"></div><div class="wrap"><div class="kicker">{kicker}</div>{body}</div>
 <div class="foot"><span>Labo support Microsoft — AD + Microsoft 365 / Entra ID</span><span>{num:02d} / {total:02d}</span></div></body></html>"""
 def T(s): return html.escape(s)
 def shot(img, maxh, marks):
     out = f'<div class="shotwrap"><img class="shot" style="max-height:{maxh}px" src="{CAP}{img}">'
-    for (x,y,w,h,label,lx,ly) in marks:
-        out += f'<div class="hlbox" data-s="2" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></div>'
-        out += f'<div class="lbl" data-s="2" style="left:{lx}%;top:{ly}%">{label}</div>'
+    for m in marks:
+        (x,y,w,h,label,lx,ly), st = m[:7], (m[7] if len(m) > 7 else 2)
+        out += f'<div class="hlbox" data-s="{st}" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></div>'
+        out += f'<div class="lbl" data-s="{st}" style="left:{lx}%;top:{ly}%">{label}</div>'
     return out + '</div>' 
 
 slides = []
 slides.append(page(1,"Démo technique",
 """<h1 style="font-size:92px;margin-top:150px">Labo support Microsoft</h1>
 <div class="sub" style="font-size:44px">Active Directory · poste Windows 11 · Microsoft 365 · Entra ID</div>
-<div style="margin-top:60px"><span class="tag">36 incidents réels notés</span><span class="tag">8 fiches incident</span><span class="tag">scripts PowerShell & az CLI</span></div>
+<div style="margin-top:60px"><span class="tag">40 incidents réels notés</span><span class="tag">8 fiches incident</span><span class="tag">scripts PowerShell & az CLI</span></div>
 <div class="sub" style="margin-top:80px">Nassim Belouar — monté en une nuit, 10 → 11 décembre 2026</div>"""))
 
 slides.append(page(2,"Architecture",
@@ -158,17 +159,40 @@ f"""<h2>CA01 : bloquer les connexions hors Suisse / France</h2>
 <div class="col">{shot("10-sophie-connexion-france-ok.png",640,[(94,15.3,5.8,5.8,"Sophie Rey connectée",66,22.5),(16.5,6,21,4.4,"Portail utilisateur",16,11.5)])}
 <div class="sub" style="font-size:27px;margin-top:14px">Sophie depuis la France, après inscription MFA (Authenticator) : <span style="color:#3fb950"><b>accès autorisé</b></span></div></div></div>"""))
 
-slides.append(page(10,"Méthode",
+slides.append(page(10,"Incident 3 — accès conditionnel",
+f"""<h2>« Je ne peux plus me connecter » : la frontalière</h2>
+<div class="cols" style="margin-top:30px"><div class="col" style="flex:1.15">{shot("11-sophie-bloquee-acces-conditionnel.png",640,[(38.5,30.8,40.5,12.5,"Bloquée par CA01",1,34)])}</div>
+<div class="col"><ul style="margin-top:0">
+<li style="font-size:30px;margin:8px 0"><b>Scénario</b> : l'entreprise n'autorise plus que la Suisse ; Sophie se connecte depuis la France</li>
+<li data-s="2" style="font-size:30px;margin:8px 0"><b>What If</b> : Sophie + France → <b>CA01 · Bloquer l'accès</b></li></ul>
+<div data-s="2" style="margin:12px 0 0 0">{shot("12-whatif-ca01-bloquer.png",230,[(0.3,74,99,24,"Résultat What If",68,3)])}</div>
+<div class="box" data-s="3" style="margin-top:18px;font-size:25px;padding:18px 24px">
+<b>Piège trouvé</b> : CA01 était en « <b>Rapport seul</b> » : elle ne bloquait <b>rien</b>. Toujours vérifier l'<b>État</b>.<br>
+<b>Correction</b> : France ajoutée après validation de la sécurité → accès rétabli.</div></div></div>"""))
+
+slides.append(page(11,"Incident 3 — diagnostic",
+f"""<h2>Le journal de connexion donne la cause en 2 minutes</h2>
+<div class="cols" style="margin-top:28px"><div class="col" style="flex:1.45">
+<div>{shot("13-journal-connexion-sophie-53003.png",150,[(0.3,24.5,99.4,26,"Échec · 53003",62,70,1)])}</div>
+<div data-s="2" style="margin-top:16px">{shot("14-journal-details-raison.png",185,[(0.3,46,99.4,52,"Raison de l'échec",70,4)])}</div>
+<div data-s="3" style="margin-top:16px">{shot("15-journal-onglet-acces-conditionnel.png",235,[(0.3,32.5,99.4,17.5,"CA01 · Bloquer · Échec",52,78,3)])}</div></div>
+<div class="col"><ul style="margin-top:0">
+<li style="font-size:30px;margin:10px 0"><b>1.</b> Entra → <b>Journaux de connexion</b> → filtrer sur Sophie : <b>Échec, 53003</b></li>
+<li data-s="2" style="font-size:30px;margin:10px 0"><b>2.</b> Raison : <b>bloquée par l'accès conditionnel</b></li>
+<li data-s="3" style="font-size:30px;margin:10px 0"><b>3.</b> Onglet <b>Accès conditionnel</b> : c'est <b>CA01</b> qui bloque</li></ul>
+<div class="box" data-s="3" style="margin-top:20px;font-size:25px;padding:18px 24px">L'onglet <b>Emplacement</b> montre le pays vu par Microsoft : un <b>VPN</b> peut le changer.</div></div></div>"""))
+
+slides.append(page(12,"Méthode",
 """<h2>Chaque problème devient une fiche</h2>
 <div class="cols"><div class="col"><ul>
-<li><b>Journal</b> tenu en direct : heure, symptôme, cause, résolution (36 entrées)</li>
+<li><b>Journal</b> tenu en direct : heure, symptôme, cause, résolution (40 entrées)</li>
 <li><b>8 fiches</b> : symptôme → diagnostic → cause → résolution → prévention</li>
 <li>Codes d'erreur expliqués : <b>0x1207</b>, <b>0x0B08</b>, <b>4740</b>, <b>AADSTS50020</b>, <b>AADSTS53003</b></li>
 <li>Réflexes : <b>identité</b> avant reset, <b>whoami</b>, bon <b>tenant</b>, <b>moindre privilège</b></li></ul></div>
 <div class="col"><div class="box">
 <b>Prochaines étapes</b><br>• Entra Connect (identité hybride)<br>• Intune + appareil conforme<br>• SSPR<br>• Exchange Online : boîte partagée</div></div></div>"""))
 
-slides.append(page(11,"Merci",
+slides.append(page(13,"Merci",
 """<h1 style="font-size:84px;margin-top:170px">Le dépôt complet</h1>
 <div class="sub" style="font-size:40px">Scripts, preuves PowerShell, 8 fiches incident, journal</div>
 <div class="sub" style="font-size:44px;color:#50e6ff;margin-top:40px">github.com/LIEN-DU-DEPOT</div>
