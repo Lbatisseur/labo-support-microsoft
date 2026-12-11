@@ -1,0 +1,7 @@
+.lab-password
+captures/_prive/
+.DS_Store
+_rush/
+captures/_brut/
+_envoi/
+video/slides/*.html
