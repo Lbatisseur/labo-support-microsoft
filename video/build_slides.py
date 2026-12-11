@@ -195,7 +195,7 @@ slides.append(page(12,"Méthode",
 slides.append(page(13,"Merci",
 """<h1 style="font-size:84px;margin-top:170px">Le dépôt complet</h1>
 <div class="sub" style="font-size:40px">Scripts, preuves PowerShell, 8 fiches incident, journal</div>
-<div class="sub" style="font-size:44px;color:#50e6ff;margin-top:40px">github.com/LIEN-DU-DEPOT</div>
+<div class="sub" style="font-size:44px;color:#50e6ff;margin-top:40px">github.com/Lbatisseur/labo-support-microsoft</div>
 <div class="sub" style="margin-top:90px;font-size:38px">Disponible pour une démo en visio de 15 minutes</div>"""))
 
 os.makedirs("slides", exist_ok=True)

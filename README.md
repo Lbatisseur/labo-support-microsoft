@@ -2,6 +2,8 @@
 
 Un labo monté en une nuit (10 → 11 décembre 2026) pour pratiquer les gestes d'un **support N1/N2 Microsoft** : sur site (Active Directory, poste Windows joint au domaine) et dans le cloud (Microsoft 365, Entra ID, accès conditionnel).
 
+🎬 **Vidéo de démonstration (2 min)** : [`video/demo-labo-support-microsoft.mp4`](video/demo-labo-support-microsoft.mp4)
+
 Chaque problème rencontré a été noté au fil de l'eau dans le [journal](journal.md), puis transformé en [fiche incident](fiches/) : **symptôme → diagnostic → cause → résolution → prévention**.
 
 ## Architecture
